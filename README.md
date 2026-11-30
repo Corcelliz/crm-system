@@ -66,6 +66,7 @@ Acesse **http://127.0.0.1:3000**. Na primeira execução, o banco `data/crm-syst
 | `npm start`     | Sobe o servidor                                               |
 | `npm run dev`   | Sobe o servidor reiniciando a cada alteração de código        |
 | `npm run seed`  | Apaga tudo e recria a base de demonstração                    |
+| `npm test`      | Roda os testes automatizados (`node --test`, usa banco temporário) |
 
 ## Credenciais de demonstração
 
