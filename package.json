@@ -11,7 +11,8 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
-    "seed": "node --disable-warning=ExperimentalWarning server/db/seed.js --reset"
+    "seed": "node --disable-warning=ExperimentalWarning server/db/seed.js --reset",
+    "test": "node --test --disable-warning=ExperimentalWarning \"test/**/*.test.js\""
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

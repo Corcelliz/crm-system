@@ -7,10 +7,13 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '..');
 
 // Carrega variáveis do arquivo .env (recurso nativo do Node 21.7+), se existir.
-try {
-  process.loadEnvFile(path.join(ROOT, '.env'));
-} catch {
-  /* sem .env: segue com os padrões */
+// Em teste não lê o .env real (evita herdar DATA_DIR/JWT_SECRET de produção/dev).
+if (process.env.NODE_ENV !== 'test') {
+  try {
+    process.loadEnvFile(path.join(ROOT, '.env'));
+  } catch {
+    /* sem .env: segue com os padrões */
+  }
 }
 
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(ROOT, process.env.DATA_DIR) : path.join(ROOT, 'data');
