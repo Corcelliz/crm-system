@@ -6,3 +6,6 @@ data/
 # Ferramentas locais do Claude (não fazem parte do produto)
 .claude/
 skills-lock.json
+
+# Handoff da equipe de programação
+.dev-team/
