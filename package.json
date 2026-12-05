@@ -3,7 +3,25 @@
   "version": "1.0.0",
   "description": "CRM System — gestão de relacionamento com clientes com login, área do colaborador e área do administrador.",
   "private": true,
+  "author": "Guilherme Corcelli",
   "license": "MIT",
+  "homepage": "https://github.com/Corcelliz/crm-system#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Corcelliz/crm-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Corcelliz/crm-system/issues"
+  },
+  "keywords": [
+    "crm",
+    "nodejs",
+    "express",
+    "sqlite",
+    "jwt",
+    "vanilla-js",
+    "portfolio"
+  ],
   "main": "server/index.js",
   "engines": {
     "node": ">=22.13"
@@ -12,12 +30,22 @@
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
     "seed": "node --disable-warning=ExperimentalWarning server/db/seed.js --reset",
-    "test": "node --test --disable-warning=ExperimentalWarning \"test/**/*.test.js\""
+    "test": "node --test --disable-warning=ExperimentalWarning \"test/**/*.test.js\"",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm test"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
   }
 }
