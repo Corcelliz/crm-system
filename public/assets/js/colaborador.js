@@ -11,7 +11,6 @@ import {
   OPEN_STAGES,
   ACTIVITY_LABEL,
   clientBadge,
-  stageBadge,
   taskRow,
   openClientForm,
   openDealForm,
@@ -482,7 +481,7 @@ async function renderTasks(view, ctx) {
   const list =
     filter === 'concluidas'
       ? html`<ul class="tasks">${tasks.map((t) => taskRow(t))}</ul>`
-      : groupTasks(tasks).map(([tone, label, items]) => html`<h3 class="task-group__title">${label} <span class="num">(${items.length})</span></h3><ul class="tasks">${items.map((t) => taskRow(t))}</ul>`);
+      : groupTasks(tasks).map(([, label, items]) => html`<h3 class="task-group__title">${label} <span class="num">(${items.length})</span></h3><ul class="tasks">${items.map((t) => taskRow(t))}</ul>`);
 
   view.innerHTML = String(html`
     <div class="page-head">

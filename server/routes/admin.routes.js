@@ -367,7 +367,7 @@ function toCsv(columns, rows) {
   };
   const head = columns.map((c) => cell(c.label)).join(';');
   const body = rows.map((r) => columns.map((c) => cell(typeof c.value === 'function' ? c.value(r) : r[c.key])).join(';'));
-  return `﻿${[head, ...body].join('\r\n')}`;
+  return `\uFEFF${[head, ...body].join('\r\n')}`;
 }
 
 const brDate = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR') : '');
