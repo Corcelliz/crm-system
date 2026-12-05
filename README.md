@@ -1,7 +1,16 @@
 # CRM System
 
+[![CI](https://github.com/Corcelliz/crm-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Corcelliz/crm-system/actions/workflows/ci.yml) ![Node.js 22.13+](https://img.shields.io/badge/node-%3E%3D22.13-3c873a) ![Express 5](https://img.shields.io/badge/Express-5-000000) ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+
 Sistema de CRM completo com **login autenticado no servidor**, **área do colaborador** e **área do administrador**.
 Back-end em Node.js + Express com banco SQLite nativo; front-end em HTML, CSS e JavaScript puros (sem etapa de build).
+
+> **English summary.** A full CRM with server-side authenticated login, a salesperson area (daily view, drag-and-drop
+> sales pipeline, client records, tasks) and an admin area (team overview, users and permissions, audit trail, data
+> export). Built with Node.js 22, Express 5, the built-in `node:sqlite` module and plain HTML/CSS/ES-module JavaScript
+> with no build step. Security highlights: scrypt password hashing, JWT in an `httpOnly` cookie, CSRF protection, login
+> throttling, Helmet and an audit log. Demo data is 100% fictitious (`npm run seed`). 43 automated tests run in CI
+> together with ESLint and Prettier. **Quick start:** `npm install && npm start`, then open http://127.0.0.1:3000.
 
 ## Tecnologias
 
@@ -67,6 +76,9 @@ Acesse **http://127.0.0.1:3000**. Na primeira execução, o banco `data/crm-syst
 | `npm run dev`   | Sobe o servidor reiniciando a cada alteração de código        |
 | `npm run seed`  | Apaga tudo e recria a base de demonstração                    |
 | `npm test`      | Roda os testes automatizados (`node --test`, usa banco temporário) |
+| `npm run lint`  | ESLint |
+| `npm run format:check` | Confere a formatação com o Prettier (`npm run format` corrige) |
+| `npm run check` | Lint, formatação e testes, como no CI |
 
 ## Credenciais de demonstração
 
@@ -166,6 +178,10 @@ Copie `.env.example` para `.env` para ajustar `PORT`, `HOST`, `NODE_ENV`, `JWT_S
 Sem `JWT_SECRET`, um segredo aleatório é gerado e salvo em `data/jwt-secret.key`.
 
 Para publicar em produção: defina `NODE_ENV=production` e um `JWT_SECRET` forte, e sirva atrás de HTTPS.
+
+## Contribuindo e segurança
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md). As mudanças ficam em [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 
