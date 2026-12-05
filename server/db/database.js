@@ -143,7 +143,9 @@ function get(sql, params) {
 }
 
 function all(sql, params) {
-  return statement(sql).all(...bind(params)).map(plain);
+  return statement(sql)
+    .all(...bind(params))
+    .map(plain);
 }
 
 function run(sql, params) {
@@ -202,10 +204,7 @@ function saveSettings(partial) {
   transaction(() => {
     for (const [key, value] of Object.entries(partial)) {
       if (!(key in SETTINGS_DEFAULTS)) continue;
-      run(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-        [key, String(value)]
-      );
+      run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, String(value)]);
     }
   });
   return getSettings();

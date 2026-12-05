@@ -106,7 +106,7 @@ function createUser(opts = {}) {
   const { lastId } = database.run(
     `INSERT INTO users (name, email, password_hash, role, status, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [name, email, hashFor(password), role, opts.status ?? 'ativo', ts, ts]
+    [name, email, hashFor(password), role, opts.status ?? 'ativo', ts, ts],
   );
   return { id: lastId, email, password, role, name };
 }
@@ -132,7 +132,7 @@ function createClient(opts) {
       opts.ownerId,
       ts,
       ts,
-    ]
+    ],
   );
   return { id: lastId, company };
 }
@@ -147,7 +147,7 @@ function createDeal(opts) {
   const { lastId } = database.run(
     `INSERT INTO deals (title, client_id, owner_id, value, stage, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [`Negócio ${opts.stage}`, opts.clientId, opts.ownerId, opts.value ?? 1000, opts.stage, ts, ts]
+    [`Negócio ${opts.stage}`, opts.clientId, opts.ownerId, opts.value ?? 1000, opts.stage, ts, ts],
   );
   return { id: lastId };
 }

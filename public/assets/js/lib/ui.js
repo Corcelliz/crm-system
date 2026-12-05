@@ -16,9 +16,11 @@ export function toast(message, { tone = 'success', title, duration = 4200 } = {}
   const ico = { success: 'check', error: 'alert', info: 'info', warning: 'alert' }[tone] || 'info';
   const el = document.createElement('div');
   el.className = `toast toast--${tone}`;
-  el.innerHTML = String(html`<span class="toast__icon">${icon(ico)}</span>
-    <div class="toast__text">${title ? html`<strong>${title}</strong>` : ''}<span>${message}</span></div>
-    <button type="button" class="toast__close" aria-label="Fechar notificação">${icon('x', 'icon--sm')}</button>`);
+  el.innerHTML = String(
+    html`<span class="toast__icon">${icon(ico)}</span>
+      <div class="toast__text">${title ? html`<strong>${title}</strong>` : ''}<span>${message}</span></div>
+      <button type="button" class="toast__close" aria-label="Fechar notificação">${icon('x', 'icon--sm')}</button>`,
+  );
   const remove = () => {
     el.classList.add('is-leaving');
     setTimeout(() => el.remove(), 220);
@@ -39,8 +41,8 @@ export function modal({ title, description, body = '', footer = '', size = 'md',
   const id = uid('dlg');
   dialog.className = `${variant} ${variant}--${size}`;
   dialog.setAttribute('aria-labelledby', `${id}-title`);
-  dialog.innerHTML = String(html`
-    <div class="${variant}__box">
+  dialog.innerHTML = String(
+    html` <div class="${variant}__box">
       <header class="${variant}__head">
         <div class="${variant}__heading">
           <h2 class="${variant}__title" id="${id}-title">${title}</h2>
@@ -50,7 +52,8 @@ export function modal({ title, description, body = '', footer = '', size = 'md',
       </header>
       <div class="${variant}__body">${body}</div>
       ${footer ? html`<footer class="${variant}__foot">${footer}</footer>` : ''}
-    </div>`);
+    </div>`,
+  );
   document.body.append(dialog);
 
   let pressedOnBackdrop = false;
@@ -74,7 +77,12 @@ export function modal({ title, description, body = '', footer = '', size = 'md',
   }
 
   dialog.showModal();
-  return { dialog, close, $: (sel) => dialog.querySelector(sel), setBody: (content) => (dialog.querySelector(`.${variant}__body`).innerHTML = String(content)) };
+  return {
+    dialog,
+    close,
+    $: (sel) => dialog.querySelector(sel),
+    setBody: (content) => (dialog.querySelector(`.${variant}__body`).innerHTML = String(content)),
+  };
 }
 
 export const drawer = (opts) => modal({ ...opts, variant: 'drawer', size: opts.size || 'md' });
@@ -102,7 +110,19 @@ export function setBusy(button, busy) {
  * Modal com formulário. `onSubmit(data, ctx)` pode lançar erro (exibido no
  * próprio modal) e retornar `false` para manter o modal aberto.
  */
-export function formModal({ title, description, fields, submitLabel = 'Salvar', tone = 'primary', size = 'md', variant = 'modal', dismissible = true, onSubmit, onOpen, extraFooter = '' }) {
+export function formModal({
+  title,
+  description,
+  fields,
+  submitLabel = 'Salvar',
+  tone = 'primary',
+  size = 'md',
+  variant = 'modal',
+  dismissible = true,
+  onSubmit,
+  onOpen,
+  extraFooter = '',
+}) {
   const formId = uid('form');
   const ctx = modal({
     title,
@@ -110,7 +130,10 @@ export function formModal({ title, description, fields, submitLabel = 'Salvar', 
     size,
     variant,
     dismissible,
-    body: html`<form id="${formId}" class="form">${fields}<div class="form-error" data-form-error role="alert" hidden></div></form>`,
+    body: html`<form id="${formId}" class="form">
+      ${fields}
+      <div class="form-error" data-form-error role="alert" hidden></div>
+    </form>`,
     footer: html`${extraFooter}<span class="spacer"></span><button type="button" class="btn" data-close>Cancelar</button>
       <button type="submit" form="${formId}" class="btn btn--${tone}" data-submit>${submitLabel}</button>`,
   });
@@ -149,7 +172,14 @@ export function confirmDialog({ title, message, confirmLabel = 'Confirmar', tone
       title,
       size: 'sm',
       body: html`<p class="modal__text">${message}</p>
-        ${requireText ? html`<div class="field" style="margin-top:16px"><label class="field__label" for="${inputId}">Digite <strong>${requireText}</strong> para confirmar</label><input class="input" id="${inputId}" autocomplete="off"></div>` : ''}`,
+        ${
+          requireText
+            ? html`<div class="field" style="margin-top:16px">
+                <label class="field__label" for="${inputId}">Digite <strong>${requireText}</strong> para confirmar</label
+                ><input class="input" id="${inputId}" autocomplete="off" />
+              </div>`
+            : ''
+        }`,
       footer: html`<span class="spacer"></span><button type="button" class="btn" data-close>Cancelar</button>
         <button type="button" class="btn btn--${tone}" data-confirm ${requireText ? raw('disabled') : ''}>${confirmLabel}</button>`,
       onClose: () => !decided && resolve(false),
@@ -187,8 +217,17 @@ export function openMenu(anchor, items, { align = 'end' } = {}) {
     .map((item, i) =>
       item === 'divider'
         ? '<div class="menu__divider" role="separator"></div>'
-        : String(html`<button type="button" role="menuitem" class="menu__item ${item.tone === 'danger' ? 'menu__item--danger' : ''}" data-index="${i}" ${item.disabled ? raw('disabled') : ''}>
-            ${item.icon ? icon(item.icon) : ''}<span>${item.label}</span></button>`)
+        : String(
+            html`<button
+              type="button"
+              role="menuitem"
+              class="menu__item ${item.tone === 'danger' ? 'menu__item--danger' : ''}"
+              data-index="${i}"
+              ${item.disabled ? raw('disabled') : ''}
+            >
+              ${item.icon ? icon(item.icon) : ''}<span>${item.label}</span>
+            </button>`,
+          ),
     )
     .join('');
   document.body.append(menu);
@@ -255,8 +294,7 @@ export function emptyState({ icon: ico = 'info', title, text, action = '' }) {
   return html`<div class="empty">
     <span class="empty__icon">${icon(ico, 'icon--lg')}</span>
     <h3 class="empty__title">${title}</h3>
-    ${text ? html`<p class="empty__text">${text}</p>` : ''}
-    ${action}
+    ${text ? html`<p class="empty__text">${text}</p>` : ''} ${action}
   </div>`;
 }
 

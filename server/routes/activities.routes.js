@@ -39,13 +39,14 @@ router.post('/', (req, res) => {
   const client = get('SELECT * FROM clients WHERE id = ?', [clientId]);
   if (!client || (!isAdmin(req) && client.owner_id !== req.user.id)) fail(422, 'Escolha um cliente da sua carteira.');
   const dealId = b.deal_id ? v.id(b.deal_id, 'Oportunidade') : null;
-  if (dealId && !get('SELECT id FROM deals WHERE id = ? AND client_id = ?', [dealId, clientId])) fail(422, 'Oportunidade não pertence a este cliente.');
+  if (dealId && !get('SELECT id FROM deals WHERE id = ? AND client_id = ?', [dealId, clientId]))
+    fail(422, 'Oportunidade não pertence a este cliente.');
 
   const ts = now();
   const id = transaction(() => {
     const { lastId } = run(
       'INSERT INTO activities (type, description, client_id, deal_id, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      [type, description, clientId, dealId, req.user.id, ts]
+      [type, description, clientId, dealId, req.user.id, ts],
     );
     run('UPDATE clients SET updated_at = ? WHERE id = ?', [ts, clientId]);
     return lastId;

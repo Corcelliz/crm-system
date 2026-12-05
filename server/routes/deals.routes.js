@@ -27,7 +27,9 @@ function accessibleClient(req, clientId) {
 function stageFields(current, stage, lostReason, probability) {
   const closed = stage === 'ganho' || stage === 'perdido';
   return {
-    probability: closed ? STAGE_PROBABILITY[stage] : probability ?? (current && current.stage === stage ? current.probability : STAGE_PROBABILITY[stage]),
+    probability: closed
+      ? STAGE_PROBABILITY[stage]
+      : (probability ?? (current && current.stage === stage ? current.probability : STAGE_PROBABILITY[stage])),
     closed_at: closed ? (current && current.stage === stage && current.closed_at ? current.closed_at : now()) : null,
     lost_reason: stage === 'perdido' ? lostReason || current?.lost_reason || null : null,
   };
@@ -88,7 +90,7 @@ router.post('/', (req, res) => {
   const probability = v.number(b.probability, 'Probabilidade', { min: 0, max: 100, integer: true });
 
   let ownerId = req.user.id;
-  if (isAdmin(req)) ownerId = b.owner_id ? v.id(b.owner_id, 'Responsável') : client.owner_id ?? req.user.id;
+  if (isAdmin(req)) ownerId = b.owner_id ? v.id(b.owner_id, 'Responsável') : (client.owner_id ?? req.user.id);
   if (!get("SELECT id FROM users WHERE id = ? AND status = 'ativo'", [ownerId])) fail(422, 'Escolha um responsável ativo.');
 
   const f = stageFields(null, stage, v.text(b.lost_reason, 'Motivo da perda', { max: 300 }), probability);
@@ -96,7 +98,7 @@ router.post('/', (req, res) => {
   const { lastId } = run(
     `INSERT INTO deals (title, client_id, owner_id, value, stage, probability, expected_close, closed_at, lost_reason, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [title, clientId, ownerId, value, stage, f.probability, expected, f.closed_at, f.lost_reason, ts, ts]
+    [title, clientId, ownerId, value, stage, f.probability, expected, f.closed_at, f.lost_reason, ts, ts],
   );
   if (stage === 'ganho') promoteClient(clientId);
   else run("UPDATE clients SET status = 'prospect', updated_at = ? WHERE id = ? AND status = 'lead'", [ts, clientId]);
@@ -127,7 +129,7 @@ router.put('/:id', (req, res) => {
     run(
       `UPDATE deals SET title = ?, client_id = ?, owner_id = ?, value = ?, stage = ?, probability = ?, expected_close = ?,
               closed_at = ?, lost_reason = ?, updated_at = ? WHERE id = ?`,
-      [title, clientId, ownerId, value, stage, f.probability, expected, f.closed_at, f.lost_reason, now(), id]
+      [title, clientId, ownerId, value, stage, f.probability, expected, f.closed_at, f.lost_reason, now(), id],
     );
     if (stage === 'ganho') promoteClient(clientId);
   });

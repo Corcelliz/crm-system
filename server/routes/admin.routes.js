@@ -24,7 +24,7 @@ router.get('/overview', (req, res) => {
 
   const clientsByStatus = all('SELECT status, COUNT(*) AS count FROM clients GROUP BY status');
   const users = get(
-    "SELECT COUNT(*) AS total, SUM(status = 'ativo') AS active, SUM(role = 'admin' AND status = 'ativo') AS admins FROM users"
+    "SELECT COUNT(*) AS total, SUM(status = 'ativo') AS active, SUM(role = 'admin' AND status = 'ativo') AS admins FROM users",
   );
 
   const team = all(
@@ -38,7 +38,7 @@ router.get('/overview', (req, res) => {
        FROM users u
       WHERE u.role = 'colaborador' AND u.status = 'ativo'
       ORDER BY won_month DESC`,
-    [bounds.start, bounds.start, today, weekAgo]
+    [bounds.start, bounds.start, today, weekAgo],
   );
 
   const bySegment = all(
@@ -46,18 +46,17 @@ router.get('/overview', (req, res) => {
        FROM deals d JOIN clients c ON c.id = d.client_id
       WHERE d.stage = 'ganho' AND d.closed_at >= ?
       GROUP BY c.segment ORDER BY total DESC`,
-    [new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1).toISOString()]
+    [new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1).toISOString()],
   );
 
   const recentAudit = all(
     `SELECT l.*, u.name AS user_name FROM audit_logs l LEFT JOIN users u ON u.id = l.user_id
-      ORDER BY l.created_at DESC LIMIT 8`
+      ORDER BY l.created_at DESC LIMIT 8`,
   );
 
-  const failed24h = get(
-    "SELECT COUNT(*) AS n FROM audit_logs WHERE action IN ('auth.login_failed','auth.locked') AND created_at >= ?",
-    [dayAgo]
-  ).n;
+  const failed24h = get("SELECT COUNT(*) AS n FROM audit_logs WHERE action IN ('auth.login_failed','auth.locked') AND created_at >= ?", [
+    dayAgo,
+  ]).n;
   const logins24h = get("SELECT COUNT(*) AS n FROM audit_logs WHERE action = 'auth.login' AND created_at >= ?", [dayAgo]).n;
   const teamGoal = team.reduce((s, u) => s + Number(u.monthly_goal || 0), 0);
 
@@ -138,7 +137,19 @@ router.post('/users', async (req, res) => {
   const { lastId } = run(
     `INSERT INTO users (name, email, password_hash, role, title, team, phone, monthly_goal, status, must_change_password, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ativo', ?, ?, ?)`,
-    [data.name, data.email, await hashPassword(password), data.role, data.title, data.team, data.phone, data.monthly_goal, mustChange ? 1 : 0, ts, ts]
+    [
+      data.name,
+      data.email,
+      await hashPassword(password),
+      data.role,
+      data.title,
+      data.team,
+      data.phone,
+      data.monthly_goal,
+      mustChange ? 1 : 0,
+      ts,
+      ts,
+    ],
   );
   audit(req, 'user.create', { entity: 'user', entityId: lastId, details: { nome: data.name, email: data.email, perfil: data.role } });
   res.status(201).json({ user: userRow(get(`${USER_LIST_SQL} WHERE u.id = ?`, [lastId])), tempPassword: generated ? password : undefined });
@@ -159,7 +170,7 @@ router.put('/users/:id', (req, res) => {
   run(
     `UPDATE users SET name = ?, email = ?, role = ?, title = ?, team = ?, phone = ?, monthly_goal = ?, updated_at = ?,
             token_version = token_version + ? WHERE id = ?`,
-    [data.name, data.email, data.role, data.title, data.team, data.phone, data.monthly_goal, now(), roleChanged ? 1 : 0, id]
+    [data.name, data.email, data.role, data.title, data.team, data.phone, data.monthly_goal, now(), roleChanged ? 1 : 0, id],
   );
   audit(req, roleChanged ? 'user.role_changed' : 'user.update', {
     entity: 'user',
@@ -178,7 +189,12 @@ router.patch('/users/:id/status', (req, res) => {
     if (id === req.user.id) fail(422, 'Você não pode desativar a sua própria conta.');
     if (current.role === 'admin' && activeAdminsExcept(id) === 0) fail(422, 'O sistema precisa de pelo menos um administrador ativo.');
   }
-  run('UPDATE users SET status = ?, token_version = token_version + ?, updated_at = ? WHERE id = ?', [status, status === 'inativo' ? 1 : 0, now(), id]);
+  run('UPDATE users SET status = ?, token_version = token_version + ?, updated_at = ? WHERE id = ?', [
+    status,
+    status === 'inativo' ? 1 : 0,
+    now(),
+    id,
+  ]);
   audit(req, status === 'ativo' ? 'user.activate' : 'user.deactivate', { entity: 'user', entityId: id, details: { nome: current.name } });
   res.json({ user: userRow(get(`${USER_LIST_SQL} WHERE u.id = ?`, [id])) });
 });
@@ -277,7 +293,7 @@ router.get('/audit', (req, res) => {
   const items = all(
     `SELECT l.*, u.name AS user_name FROM audit_logs l LEFT JOIN users u ON u.id = l.user_id ${clause}
       ORDER BY l.created_at DESC, l.id DESC LIMIT ? OFFSET ?`,
-    [...params, pageSize, (page - 1) * pageSize]
+    [...params, pageSize, (page - 1) * pageSize],
   );
   res.json({ items, total: Number(total), page, pages, pageSize });
 });
@@ -290,17 +306,17 @@ router.get('/security', (req, res) => {
   const failures = all(
     `SELECT l.*, u.name AS user_name FROM audit_logs l LEFT JOIN users u ON u.id = l.user_id
       WHERE l.action IN ('auth.login_failed','auth.locked','auth.login_denied')
-      ORDER BY l.created_at DESC LIMIT 25`
+      ORDER BY l.created_at DESC LIMIT 25`,
   );
   const recentLogins = all(
     `SELECT u.id, u.name, u.email, u.role, u.last_login_at FROM users u
-      WHERE u.last_login_at IS NOT NULL ORDER BY u.last_login_at DESC LIMIT 10`
+      WHERE u.last_login_at IS NOT NULL ORDER BY u.last_login_at DESC LIMIT 10`,
   );
   const stats = get(
     `SELECT SUM(action = 'auth.login') AS logins, SUM(action IN ('auth.login_failed','auth.locked')) AS failed,
             SUM(action = 'auth.locked') AS locks
        FROM audit_logs WHERE created_at >= ?`,
-    [dayAgo]
+    [dayAgo],
   );
   const settings = getSettings();
   res.json({
@@ -371,7 +387,10 @@ function toCsv(columns, rows) {
 }
 
 const brDate = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR') : '');
-const brMoney = (n) => Number(n || 0).toFixed(2).replace('.', ',');
+const brMoney = (n) =>
+  Number(n || 0)
+    .toFixed(2)
+    .replace('.', ',');
 
 const EXPORTS = {
   clientes: () => ({
@@ -395,7 +414,7 @@ const EXPORTS = {
   oportunidades: () => ({
     rows: all(
       `SELECT d.*, c.company, u.name AS owner_name FROM deals d JOIN clients c ON c.id = d.client_id
-         LEFT JOIN users u ON u.id = d.owner_id ORDER BY d.created_at DESC`
+         LEFT JOIN users u ON u.id = d.owner_id ORDER BY d.created_at DESC`,
     ),
     columns: [
       { label: 'ID', key: 'id' },
@@ -414,7 +433,7 @@ const EXPORTS = {
   tarefas: () => ({
     rows: all(
       `SELECT t.*, c.company, u.name AS owner_name FROM tasks t LEFT JOIN clients c ON c.id = t.client_id
-         LEFT JOIN users u ON u.id = t.owner_id ORDER BY t.due_date`
+         LEFT JOIN users u ON u.id = t.owner_id ORDER BY t.due_date`,
     ),
     columns: [
       { label: 'ID', key: 'id' },

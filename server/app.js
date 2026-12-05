@@ -40,7 +40,7 @@ function createApp() {
       },
       strictTransportSecurity: config.IS_PROD,
       crossOriginEmbedderPolicy: false,
-    })
+    }),
   );
 
   app.use(express.json({ limit: '100kb' }));
@@ -54,7 +54,7 @@ function createApp() {
     express.static(path.join(config.PUBLIC_DIR, 'assets'), {
       index: false,
       maxAge: config.IS_PROD ? '7d' : 0,
-    })
+    }),
   );
   app.get('/favicon.ico', (req, res) => res.redirect(301, '/assets/img/favicon.svg'));
 
@@ -78,7 +78,7 @@ function createApp() {
       if (user) return res.redirect(302, HOME_BY_ROLE[user.role]);
       next();
     },
-    page('login')
+    page('login'),
   );
 
   // Administradores também podem abrir a área do colaborador (com os próprios dados).

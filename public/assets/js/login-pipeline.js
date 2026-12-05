@@ -8,10 +8,22 @@ import { moneyShort } from './lib/format.js';
  */
 
 const DEALS = [
-  ['Lumen Tecnologia', 48000], ['Café Montanha Azul', 22500], ['Construtora Alicerce', 96000], ['Clínica Vida Plena', 31000],
-  ['Transportes Rota Sul', 64000], ['Nuvem Clara Software', 118000], ['Laticínios Campo Sereno', 27500], ['Colégio Novo Saber', 41000],
-  ['Metalúrgica Forja Nova', 87000], ['Hotel Vale do Sol', 19500], ['Agrotech Semear', 73000], ['Seguros Amparo', 55000],
-  ['Eólica Ventos do Norte', 142000], ['Ótica Visão Clara', 16000], ['Editora Página Aberta', 38500], ['Biotec Raiz', 69000],
+  ['Lumen Tecnologia', 48000],
+  ['Café Montanha Azul', 22500],
+  ['Construtora Alicerce', 96000],
+  ['Clínica Vida Plena', 31000],
+  ['Transportes Rota Sul', 64000],
+  ['Nuvem Clara Software', 118000],
+  ['Laticínios Campo Sereno', 27500],
+  ['Colégio Novo Saber', 41000],
+  ['Metalúrgica Forja Nova', 87000],
+  ['Hotel Vale do Sol', 19500],
+  ['Agrotech Semear', 73000],
+  ['Seguros Amparo', 55000],
+  ['Eólica Ventos do Norte', 142000],
+  ['Ótica Visão Clara', 16000],
+  ['Editora Página Aberta', 38500],
+  ['Biotec Raiz', 69000],
 ];
 
 const STAGE_COUNT = 5;
@@ -62,9 +74,13 @@ export function startPipeline(root) {
   if (reduceMotion) {
     // Retrato estático do funil.
     const layout = [
-      [0, 1], [0, 3],
-      [1, 0], [1, 2], [1, 4],
-      [2, 1], [2, 4],
+      [0, 1],
+      [0, 3],
+      [1, 0],
+      [1, 2],
+      [1, 4],
+      [2, 1],
+      [2, 4],
     ];
     layout.forEach(([lane, stage], i) => {
       const el = makeChip(DEALS[i], lane, stage);
@@ -97,10 +113,16 @@ export function startPipeline(root) {
   }
 
   async function travel(el, deal, state) {
-    el.animate([{ opacity: 0, transform: 'translate(-50%, 8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], {
-      duration: 420,
-      easing: 'cubic-bezier(.2,.7,.2,1)',
-    });
+    el.animate(
+      [
+        { opacity: 0, transform: 'translate(-50%, 8px)' },
+        { opacity: 1, transform: 'translate(-50%, 0)' },
+      ],
+      {
+        duration: 420,
+        easing: 'cubic-bezier(.2,.7,.2,1)',
+      },
+    );
 
     let stage = 0;
     for (;;) {
@@ -108,11 +130,17 @@ export function startPipeline(root) {
       await waitVisible();
       const advances = Math.random() < (stage === 0 ? 0.82 : 0.74);
       if (!advances) {
-        await el.animate([{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 16px)' }], {
-          duration: 650,
-          easing: 'ease-in',
-          fill: 'forwards',
-        }).finished;
+        await el.animate(
+          [
+            { opacity: 1, transform: 'translate(-50%, 0)' },
+            { opacity: 0, transform: 'translate(-50%, 16px)' },
+          ],
+          {
+            duration: 650,
+            easing: 'ease-in',
+            fill: 'forwards',
+          },
+        ).finished;
         el.remove();
         return;
       }

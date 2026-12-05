@@ -65,7 +65,9 @@ router.get('/', (req, res) => {
   }
   const search = String(req.query.search ?? '').trim();
   if (search) {
-    where.push("(c.company LIKE ? ESCAPE '\\' OR c.contact_name LIKE ? ESCAPE '\\' OR c.email LIKE ? ESCAPE '\\' OR c.city LIKE ? ESCAPE '\\')");
+    where.push(
+      "(c.company LIKE ? ESCAPE '\\' OR c.contact_name LIKE ? ESCAPE '\\' OR c.email LIKE ? ESCAPE '\\' OR c.city LIKE ? ESCAPE '\\')",
+    );
     const p = likePattern(search);
     params.push(p, p, p, p);
   }
@@ -80,12 +82,9 @@ router.get('/:id', (req, res) => {
   const activities = all(
     `SELECT a.*, u.name AS user_name FROM activities a LEFT JOIN users u ON u.id = a.user_id
       WHERE a.client_id = ? ORDER BY a.created_at DESC LIMIT 100`,
-    [id]
+    [id],
   );
-  const tasks = all(
-    "SELECT * FROM tasks WHERE client_id = ? ORDER BY status = 'concluida', due_date IS NULL, due_date LIMIT 50",
-    [id]
-  );
+  const tasks = all("SELECT * FROM tasks WHERE client_id = ? ORDER BY status = 'concluida', due_date IS NULL, due_date LIMIT 50", [id]);
   res.json({ client, deals, activities, tasks });
 });
 
@@ -96,7 +95,22 @@ router.post('/', (req, res) => {
   const { lastId } = run(
     `INSERT INTO clients (company, contact_name, contact_role, email, phone, segment, city, state, source, status, owner_id, notes, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [data.company, data.contact_name, data.contact_role, data.email, data.phone, data.segment, data.city, data.state, data.source, data.status, ownerId, data.notes, ts, ts]
+    [
+      data.company,
+      data.contact_name,
+      data.contact_role,
+      data.email,
+      data.phone,
+      data.segment,
+      data.city,
+      data.state,
+      data.source,
+      data.status,
+      ownerId,
+      data.notes,
+      ts,
+      ts,
+    ],
   );
   audit(req, 'client.create', { entity: 'client', entityId: lastId, details: { empresa: data.company } });
   res.status(201).json({ client: get(`${LIST_SQL} WHERE c.id = ?`, [lastId]) });
@@ -112,7 +126,22 @@ router.put('/:id', (req, res) => {
     run(
       `UPDATE clients SET company = ?, contact_name = ?, contact_role = ?, email = ?, phone = ?, segment = ?, city = ?, state = ?,
               source = ?, status = ?, owner_id = ?, notes = ?, updated_at = ? WHERE id = ?`,
-      [data.company, data.contact_name, data.contact_role, data.email, data.phone, data.segment, data.city, data.state, data.source, data.status, ownerId, data.notes, now(), id]
+      [
+        data.company,
+        data.contact_name,
+        data.contact_role,
+        data.email,
+        data.phone,
+        data.segment,
+        data.city,
+        data.state,
+        data.source,
+        data.status,
+        ownerId,
+        data.notes,
+        now(),
+        id,
+      ],
     );
     // Ao transferir a carteira, as oportunidades abertas acompanham o novo responsável.
     if (ownerId !== current.owner_id) {

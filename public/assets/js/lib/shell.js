@@ -13,7 +13,9 @@ let defaultRoute = '';
 let renderToken = 0;
 
 export function avatar(name, size = '') {
-  return html`<span class="avatar ${size ? `avatar--${size}` : ''}" style="--av:${avatarColor(name)}" aria-hidden="true">${initials(name)}</span>`;
+  return html`<span class="avatar ${size ? `avatar--${size}` : ''}" style="--av:${avatarColor(name)}" aria-hidden="true"
+    >${initials(name)}</span
+  >`;
 }
 
 /** Inicializa a casca da aplicação (menu, usuário, roteador por hash). */
@@ -55,9 +57,13 @@ export async function bootShell({ routes: routeMap, defaultRoute: fallback, area
 
 function paintUser() {
   const u = session.user;
-  $('#userMenuBtn').innerHTML = String(html`${avatar(u.name)}
-    <span class="userchip__text"><strong>${u.name}</strong><small>${u.title || (u.role === 'admin' ? 'Administrador' : 'Colaborador')}</small></span>
-    ${icon('chevronDown', 'icon--sm userchip__chev')}`);
+  $('#userMenuBtn').innerHTML = String(
+    html`${avatar(u.name)}
+      <span class="userchip__text"
+        ><strong>${u.name}</strong><small>${u.title || (u.role === 'admin' ? 'Administrador' : 'Colaborador')}</small></span
+      >
+      ${icon('chevronDown', 'icon--sm userchip__chev')}`,
+  );
   const company = $('#companyName');
   if (company) company.textContent = session.company;
 }
@@ -71,7 +77,7 @@ function openUserMenu(anchor) {
       'divider',
       { label: 'Sair', icon: 'logout', tone: 'danger', onSelect: logout },
     ],
-    { align: 'start' }
+    { align: 'start' },
   );
 }
 
@@ -120,7 +126,7 @@ export function bindActions(root, handlers, { events = ['click'] } = {}) {
         if (type === 'click' ? isField : !isField) return;
         handlers[el.dataset.action]?.(e, el);
       },
-      { signal: viewAbort.signal }
+      { signal: viewAbort.signal },
     );
   }
   return viewAbort.signal;
@@ -188,13 +194,21 @@ export function openProfileModal() {
   formModal({
     title: 'Meu perfil',
     description: 'E-mail, perfil de acesso e meta são definidos pelo administrador.',
-    fields: html`
-      <div class="profile-head">${avatar(u.name, 'lg')}<div><strong>${u.email}</strong><span>${u.role === 'admin' ? 'Administrador' : 'Colaborador'}${u.team ? `, ${u.team}` : ''}</span></div></div>
+    fields: html` <div class="profile-head">
+        ${avatar(u.name, 'lg')}
+        <div>
+          <strong>${u.email}</strong><span>${u.role === 'admin' ? 'Administrador' : 'Colaborador'}${u.team ? `, ${u.team}` : ''}</span>
+        </div>
+      </div>
       <div class="form__grid">
-        <div class="field field--full"><label class="field__label" for="pf-name">Nome completo</label>
-          <input class="input" id="pf-name" name="name" required minlength="3" maxlength="120" value="${u.name}"></div>
-        <div class="field field--full"><label class="field__label" for="pf-phone">Telefone</label>
-          <input class="input" id="pf-phone" name="phone" maxlength="30" value="${u.phone || ''}" placeholder="(11) 99999-0000"></div>
+        <div class="field field--full">
+          <label class="field__label" for="pf-name">Nome completo</label>
+          <input class="input" id="pf-name" name="name" required minlength="3" maxlength="120" value="${u.name}" />
+        </div>
+        <div class="field field--full">
+          <label class="field__label" for="pf-phone">Telefone</label>
+          <input class="input" id="pf-phone" name="phone" maxlength="30" value="${u.phone || ''}" placeholder="(11) 99999-0000" />
+        </div>
       </div>`,
     submitLabel: 'Salvar perfil',
     onSubmit: async (data) => {
@@ -212,14 +226,28 @@ export function openPasswordModal({ forced = false } = {}) {
     description: forced
       ? 'Você entrou com uma senha temporária. Defina uma senha pessoal para continuar.'
       : 'Ao trocar a senha, as suas outras sessões abertas são encerradas.',
-    fields: html`
-      <div class="field"><label class="field__label" for="pw-current">${forced ? 'Senha temporária' : 'Senha atual'}</label>
-        <input class="input" id="pw-current" name="current_password" type="password" autocomplete="current-password" required></div>
-      <div class="field"><label class="field__label" for="pw-new">Nova senha</label>
-        <input class="input" id="pw-new" name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
-        <p class="field__hint">Pelo menos 8 caracteres, combinando letras e números.</p></div>
-      <div class="field"><label class="field__label" for="pw-confirm">Confirme a nova senha</label>
-        <input class="input" id="pw-confirm" name="confirm" type="password" autocomplete="new-password" required></div>`,
+    fields: html` <div class="field">
+        <label class="field__label" for="pw-current">${forced ? 'Senha temporária' : 'Senha atual'}</label>
+        <input class="input" id="pw-current" name="current_password" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="field">
+        <label class="field__label" for="pw-new">Nova senha</label>
+        <input
+          class="input"
+          id="pw-new"
+          name="new_password"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+          maxlength="128"
+        />
+        <p class="field__hint">Pelo menos 8 caracteres, combinando letras e números.</p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="pw-confirm">Confirme a nova senha</label>
+        <input class="input" id="pw-confirm" name="confirm" type="password" autocomplete="new-password" required />
+      </div>`,
     submitLabel: 'Salvar nova senha',
     dismissible: !forced,
     onSubmit: async (data) => {

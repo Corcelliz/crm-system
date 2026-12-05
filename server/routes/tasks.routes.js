@@ -100,7 +100,7 @@ router.get('/', (req, res) => {
        SUM(status = 'concluida') AS concluidas,
        COUNT(*) AS todas
      FROM tasks WHERE ${scopeWhere}`,
-    [today, today, today, ...scopeParams]
+    [today, today, today, ...scopeParams],
   );
   for (const k of Object.keys(counts)) counts[k] = Number(counts[k] || 0);
   res.json({ tasks, counts, today });
@@ -112,7 +112,7 @@ router.post('/', (req, res) => {
   const { lastId } = run(
     `INSERT INTO tasks (title, description, due_date, priority, status, owner_id, client_id, deal_id, created_at, updated_at)
      VALUES (?, ?, ?, ?, 'pendente', ?, ?, ?, ?, ?)`,
-    [d.title, d.description, d.due_date, d.priority, d.owner_id, d.client_id, d.deal_id, ts, ts]
+    [d.title, d.description, d.due_date, d.priority, d.owner_id, d.client_id, d.deal_id, ts, ts],
   );
   audit(req, 'task.create', { entity: 'task', entityId: lastId, details: { titulo: d.title } });
   res.status(201).json({ task: byId(lastId) });
@@ -125,7 +125,7 @@ router.put('/:id', (req, res) => {
   run(
     `UPDATE tasks SET title = ?, description = ?, due_date = ?, priority = ?, owner_id = ?, client_id = ?, deal_id = ?, updated_at = ?
       WHERE id = ?`,
-    [d.title, d.description, d.due_date, d.priority, d.owner_id, d.client_id, d.deal_id, now(), id]
+    [d.title, d.description, d.due_date, d.priority, d.owner_id, d.client_id, d.deal_id, now(), id],
   );
   audit(req, 'task.update', { entity: 'task', entityId: id, details: { titulo: d.title } });
   res.json({ task: byId(id) });
@@ -136,7 +136,12 @@ router.patch('/:id/toggle', (req, res) => {
   const current = assertOwner(req, get('SELECT * FROM tasks WHERE id = ?', [id]), 'Tarefa');
   const done = current.status !== 'concluida';
   const ts = now();
-  run('UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?', [done ? 'concluida' : 'pendente', done ? ts : null, ts, id]);
+  run('UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?', [
+    done ? 'concluida' : 'pendente',
+    done ? ts : null,
+    ts,
+    id,
+  ]);
   audit(req, done ? 'task.complete' : 'task.reopen', { entity: 'task', entityId: id, details: { titulo: current.title } });
   res.json({ task: byId(id) });
 });

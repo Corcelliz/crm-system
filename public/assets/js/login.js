@@ -80,11 +80,14 @@ $$('.demo__btn').forEach((btn) =>
     $$('.demo__btn').forEach((b) => b.classList.toggle('is-picked', b === btn));
     hideError();
     submitBtn.focus();
-  })
+  }),
 );
 
 $('#forgotBtn').addEventListener('click', () => {
-  showNotice('info', 'Peça ao administrador para redefinir sua senha. Ele gera uma senha temporária na área de administração, em Usuários.');
+  showNotice(
+    'info',
+    'Peça ao administrador para redefinir sua senha. Ele gera uma senha temporária na área de administração, em Usuários.',
+  );
 });
 
 // ------------------------------------------------------------------ envio
@@ -137,9 +140,9 @@ form.addEventListener('submit', async (event) => {
   hideError();
 
   const emailValue = email.value.trim();
-  if (!emailValue) return showError('Informe seu e-mail.', { field: email }), email.focus();
-  if (!email.checkValidity()) return showError('Este e-mail parece incompleto. Confira o endereço.', { field: email }), email.focus();
-  if (!password.value) return showError('Informe sua senha.', { field: password }), password.focus();
+  if (!emailValue) return (showError('Informe seu e-mail.', { field: email }), email.focus());
+  if (!email.checkValidity()) return (showError('Este e-mail parece incompleto. Confira o endereço.', { field: email }), email.focus());
+  if (!password.value) return (showError('Informe sua senha.', { field: password }), password.focus());
 
   setBusy(true);
   try {

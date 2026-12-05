@@ -100,17 +100,20 @@ function ipThrottle(req, res, next) {
 }
 
 // Limpeza periódica para não acumular memória.
-setInterval(() => {
-  const nowMs = Date.now();
-  for (const [key, entry] of accountAttempts) {
-    const expired = !entry.lockedUntil || entry.lockedUntil < nowMs;
-    if (expired && nowMs - entry.lastAt > 6 * 60 * 60 * 1000) accountAttempts.delete(key);
-  }
-  for (const [ip, hits] of ipHits) {
-    const fresh = hits.filter((t) => nowMs - t < IP_WINDOW_MS);
-    if (fresh.length) ipHits.set(ip, fresh);
-    else ipHits.delete(ip);
-  }
-}, 5 * 60 * 1000).unref();
+setInterval(
+  () => {
+    const nowMs = Date.now();
+    for (const [key, entry] of accountAttempts) {
+      const expired = !entry.lockedUntil || entry.lockedUntil < nowMs;
+      if (expired && nowMs - entry.lastAt > 6 * 60 * 60 * 1000) accountAttempts.delete(key);
+    }
+    for (const [ip, hits] of ipHits) {
+      const fresh = hits.filter((t) => nowMs - t < IP_WINDOW_MS);
+      if (fresh.length) ipHits.set(ip, fresh);
+      else ipHits.delete(ip);
+    }
+  },
+  5 * 60 * 1000,
+).unref();
 
 module.exports = { check, registerFailure, registerSuccess, snapshot, unlock, ipThrottle };

@@ -11,13 +11,21 @@ const { clientIp } = require('./http');
  */
 function audit(req, action, opts = {}) {
   const actor = opts.user || req.user || null;
-  const details =
-    opts.details === undefined ? null : typeof opts.details === 'string' ? opts.details : JSON.stringify(opts.details);
+  const details = opts.details === undefined ? null : typeof opts.details === 'string' ? opts.details : JSON.stringify(opts.details);
   try {
     run(
       `INSERT INTO audit_logs (user_id, user_email, action, entity, entity_id, details, ip, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [actor?.id ?? null, actor?.email ?? opts.email ?? null, action, opts.entity ?? null, opts.entityId ?? null, details, req ? clientIp(req) : null, now()]
+      [
+        actor?.id ?? null,
+        actor?.email ?? opts.email ?? null,
+        action,
+        opts.entity ?? null,
+        opts.entityId ?? null,
+        details,
+        req ? clientIp(req) : null,
+        now(),
+      ],
     );
   } catch (err) {
     // A auditoria nunca deve derrubar a requisição principal.

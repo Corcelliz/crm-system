@@ -34,7 +34,8 @@ async function request(method, url, body) {
   if (!response.ok) {
     const exempt = AUTH_EXEMPT.some((p) => url.startsWith(p));
     if (!exempt && response.status === 401) {
-      const reason = data?.code === 'SESSION_REVOKED' ? 'sessao=encerrada' : data?.code === 'ACCOUNT_DISABLED' ? 'conta=desativada' : 'sessao=expirada';
+      const reason =
+        data?.code === 'SESSION_REVOKED' ? 'sessao=encerrada' : data?.code === 'ACCOUNT_DISABLED' ? 'conta=desativada' : 'sessao=expirada';
       window.location.assign(`/login?${reason}`);
     }
     if (!exempt && response.status === 503 && data?.code === 'MAINTENANCE') window.location.assign('/login?manutencao=1');

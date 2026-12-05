@@ -22,7 +22,7 @@ function wonBetween(ownerId, fromIso, toIso) {
   const row = get(
     `SELECT COALESCE(SUM(value), 0) AS total, COUNT(*) AS count FROM deals
       WHERE stage = 'ganho' AND closed_at >= ? ${toIso ? 'AND closed_at < ?' : ''} ${f}`,
-    [fromIso, ...(toIso ? [toIso] : []), ...p]
+    [fromIso, ...(toIso ? [toIso] : []), ...p],
   );
   return { total: Number(row.total), count: Number(row.count) };
 }
@@ -32,7 +32,7 @@ function openPipeline(ownerId) {
   const row = get(
     `SELECT COUNT(*) AS count, COALESCE(SUM(value), 0) AS total, COALESCE(SUM(value * probability / 100.0), 0) AS weighted
        FROM deals WHERE stage IN ${OPEN_IN} ${f}`,
-    p
+    p,
   );
   return { count: Number(row.count), total: Number(row.total), weighted: Math.round(Number(row.weighted)) };
 }
@@ -43,7 +43,7 @@ function conversion(ownerId, days = 90) {
   const row = get(
     `SELECT SUM(stage = 'ganho') AS won, SUM(stage = 'perdido') AS lost FROM deals
       WHERE stage IN ('ganho','perdido') AND closed_at >= ? ${f}`,
-    [since, ...p]
+    [since, ...p],
   );
   const won = Number(row.won || 0);
   const lost = Number(row.lost || 0);
@@ -54,7 +54,7 @@ function pipelineByStage(ownerId) {
   const [f, p] = ownerFilter(ownerId);
   const rows = all(
     `SELECT stage, COUNT(*) AS count, COALESCE(SUM(value), 0) AS total FROM deals WHERE stage IN ${OPEN_IN} ${f} GROUP BY stage`,
-    p
+    p,
   );
   return OPEN_STAGES.map((stage) => {
     const r = rows.find((x) => x.stage === stage);
@@ -71,7 +71,13 @@ function wonByMonth(ownerId, months = 12) {
   const buckets = [];
   for (let i = 0; i < months; i++) {
     const d = new Date(from.getFullYear(), from.getMonth() + i, 1);
-    buckets.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, year: d.getFullYear(), month: d.getMonth() + 1, total: 0, count: 0 });
+    buckets.push({
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+      year: d.getFullYear(),
+      month: d.getMonth() + 1,
+      total: 0,
+      count: 0,
+    });
   }
   for (const r of rows) {
     const d = new Date(r.closed_at);
@@ -94,7 +100,7 @@ function taskCounts(ownerId) {
             SUM(status = 'pendente') AS pending,
             SUM(status = 'concluida' AND completed_at >= ?) AS done_week
        FROM tasks WHERE 1 = 1 ${f}`,
-    [today, today, new Date(Date.now() - 7 * 86400000).toISOString(), ...p]
+    [today, today, new Date(Date.now() - 7 * 86400000).toISOString(), ...p],
   );
   return {
     today: Number(row.today || 0),

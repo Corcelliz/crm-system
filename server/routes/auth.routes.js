@@ -13,7 +13,9 @@ const router = express.Router();
 const minutes = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
 router.post('/login', limiter.ipThrottle, async (req, res) => {
-  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const email = String(req.body?.email ?? '')
+    .trim()
+    .toLowerCase();
   const password = String(req.body?.password ?? '');
   const remember = req.body?.remember === true;
 
@@ -116,10 +118,11 @@ router.post('/change-password', requireAuth, async (req, res) => {
 
   const hash = await hashPassword(next);
   // Incrementar token_version derruba as outras sessões abertas deste usuário.
-  run(
-    'UPDATE users SET password_hash = ?, must_change_password = 0, token_version = token_version + 1, updated_at = ? WHERE id = ?',
-    [hash, now(), req.user.id]
-  );
+  run('UPDATE users SET password_hash = ?, must_change_password = 0, token_version = token_version + 1, updated_at = ? WHERE id = ?', [
+    hash,
+    now(),
+    req.user.id,
+  ]);
   const updated = get('SELECT * FROM users WHERE id = ?', [req.user.id]);
   startSession(res, updated, { remember: req.session?.rm === 1 });
   audit(req, 'user.password_changed', { entity: 'user', entityId: req.user.id });
